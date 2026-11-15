@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { fetchWithRetry } from "@/utils/api";
+import { apiFetch } from "@/utils/api";
 
 type VoteRecord = {
   id: number;
@@ -34,12 +34,9 @@ export default function AuditPage() {
     setIsLoading(true);
 
     try {
-      const response = await fetchWithRetry("http://localhost:3000/results");
-      if (!response.ok) {
-        throw new Error(`Audit gagal dijalankan (HTTP ${response.status}).`);
-      }
-
-      const results: unknown = await response.json();
+      const results: unknown = await apiFetch(
+        `${(process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000").trim()}/results`,
+      );
       if (!Array.isArray(results) || !results.every(isVoteRecord)) {
         throw new Error("Format hasil audit dari server tidak valid.");
       }

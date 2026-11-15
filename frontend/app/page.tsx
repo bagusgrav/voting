@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { fetchWithRetry } from "@/utils/api";
+import { apiFetch } from "@/utils/api";
 
 type Feedback = {
   type: "success" | "warning" | "error";
@@ -19,20 +19,18 @@ export default function Home() {
     setIsLoading(true);
 
     try {
-      const response = await fetchWithRetry("http://localhost:3000/submit_vote", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          nullifier: `user_${Math.floor(Math.random() * 1_000_000_000)}`,
-          encrypted_ballot: candidate,
-          signature: "dummy_sig",
-        }),
-      });
-
-      const result: { error?: string; status?: string } = await response.json();
-      if (!response.ok) {
-        throw new Error(result.error ?? "Suara gagal dikirim.");
-      }
+      const result: { error?: string; status?: string } = await apiFetch(
+        `${(process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000").trim()}/submit_vote`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            nullifier: `user_${Math.floor(Math.random() * 1_000_000_000)}`,
+            encrypted_ballot: candidate,
+            signature: "dummy_sig",
+          }),
+        },
+      );
 
       if (result.status === "already_voted") {
         setFeedback({ type: "warning", message: "Anda sudah memilih!" });

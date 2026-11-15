@@ -1,33 +1,17 @@
-export async function fetchWithRetry(
-  url: string,
-  options: RequestInit = {},
-  retries = 2,
-  delayMs = 1500,
-): Promise<Response> {
-  for (let attempt = 0; attempt <= retries; attempt += 1) {
-    let response: Response;
+export async function apiFetch(url: string, options: RequestInit = {}) {
+  const cleanUrl = url.trim();
 
-    try {
-      response = await fetch(url, options);
-    } catch (error) {
-      if (attempt === retries) {
-        throw error;
-      }
+  const response = await fetch(cleanUrl, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    },
+  });
 
-      await new Promise((resolve) => setTimeout(resolve, delayMs));
-      continue;
-    }
-
-    if (response.status < 500 || response.status > 599) {
-      return response;
-    }
-
-    if (attempt === retries) {
-      throw new Error(`Request failed with status ${response.status}.`);
-    }
-
-    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  if (!response.ok) {
+    const errData = await response.json().catch(() => ({}));
+    throw new Error(errData.error || `HTTP error! status: ${response.status}`);
   }
-
-  throw new Error("Request failed after all retry attempts.");
+  return response.json();
 }
