@@ -20,7 +20,7 @@ async fn duplicate_vote_returns_already_voted_without_recording_another_vote() {
     let app = app(pool);
     let payload = json!({
         "nullifier": "nullifier-1",
-        "encrypted_ballot": "encrypted",
+        "ballot_payload": "candidate-payload",
         "signature": "signature"
     });
 

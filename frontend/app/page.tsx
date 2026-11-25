@@ -39,7 +39,7 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           nullifier: `user_${Math.floor(Math.random() * 1_000_000_000)}`,
-          encrypted_ballot: candidate,
+          ballot_payload: candidate,
           signature: "dummy_sig",
         }),
       });
@@ -72,7 +72,18 @@ export default function Home() {
   const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 items-center px-6 py-14 sm:px-10">
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-6 py-10 sm:px-10">
+      {/* Banner Demo Edukasi */}
+      <div
+        role="alert"
+        className="mb-8 flex items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-center text-xs font-semibold text-amber-900 shadow-xs sm:text-sm"
+      >
+        <span>
+          ⚠️ DEMO EDUKASI: Jangan masukkan data nyata. Ballot saat ini dikirim
+          sebagai plaintext dan belum terenkripsi.
+        </span>
+      </div>
+
       <div className="grid w-full gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
         <section>
           <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-orange-600">

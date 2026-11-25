@@ -14,7 +14,7 @@ use tower_http::cors::{Any, CorsLayer};
 #[derive(Debug, Deserialize)]
 struct SubmitVote {
     nullifier: String,
-    encrypted_ballot: String,
+    ballot_payload: String,
     signature: String,
 }
 
@@ -22,7 +22,7 @@ struct SubmitVote {
 struct Vote {
     id: i64,
     nullifier: String,
-    encrypted_ballot: String,
+    ballot_payload: String,
     signature: String,
 }
 
@@ -54,9 +54,9 @@ async fn submit_vote(
     Json(vote): Json<SubmitVote>,
 ) -> impl IntoResponse {
     let result =
-        sqlx::query("INSERT INTO votes (nullifier, encrypted_ballot, signature) VALUES (?, ?, ?)")
+        sqlx::query("INSERT INTO votes (nullifier, ballot_payload, signature) VALUES (?, ?, ?)")
             .bind(vote.nullifier)
-            .bind(vote.encrypted_ballot)
+            .bind(vote.ballot_payload)
             .bind(vote.signature)
             .execute(&pool)
             .await;
@@ -99,7 +99,7 @@ async fn results(
     State(pool): State<SqlitePool>,
 ) -> Result<Json<Vec<Vote>>, (StatusCode, Json<ApiError>)> {
     let votes = sqlx::query_as::<_, Vote>(
-        "SELECT id, nullifier, encrypted_ballot, signature FROM votes ORDER BY id",
+        "SELECT id, nullifier, ballot_payload, signature FROM votes ORDER BY id",
     )
     .fetch_all(&pool)
     .await

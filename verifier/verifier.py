@@ -25,8 +25,8 @@ def fetch_votes():
             raise ValueError(f"Vote at index {index} is not a JSON object")
         if not isinstance(vote.get("nullifier"), str):
             raise ValueError(f"Vote at index {index} has no valid nullifier")
-        if not isinstance(vote.get("encrypted_ballot"), str):
-            raise ValueError(f"Vote at index {index} has no valid encrypted_ballot")
+        if not isinstance(vote.get("ballot_payload"), str):
+            raise ValueError(f"Vote at index {index} has no valid ballot_payload")
 
     return votes
 
@@ -40,8 +40,12 @@ def main():
 
     nullifier_counts = Counter(vote["nullifier"] for vote in votes)
     duplicate_count = sum(count > 1 for count in nullifier_counts.values())
-    vote_count = sum("encrypted_ballot" in vote for vote in votes)
-    status = "AUDIT PASSED" if duplicate_count == 0 else "AUDIT FAILED"
+    vote_count = sum("ballot_payload" in vote for vote in votes)
+    status = (
+        "BASIC DUPLICATE CHECK PASSED (NOT A CRYPTOGRAPHIC AUDIT)"
+        if duplicate_count == 0
+        else "AUDIT FAILED"
+    )
 
     print(
         f"Total votes: {vote_count}, "

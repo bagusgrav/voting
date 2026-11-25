@@ -23,7 +23,7 @@ pub async fn initialize_schema(pool: &SqlitePool) -> Result<(), sqlx::Error> {
         "CREATE TABLE IF NOT EXISTS votes (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             nullifier TEXT UNIQUE NOT NULL,
-            encrypted_ballot TEXT NOT NULL,
+            ballot_payload TEXT NOT NULL,
             signature TEXT NOT NULL
         )",
     )

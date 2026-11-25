@@ -6,7 +6,7 @@ import { apiFetch } from "@/utils/api";
 type VoteRecord = {
   id: number;
   nullifier: string;
-  encrypted_ballot: string;
+  ballot_payload: string;
   signature: string;
 };
 
@@ -19,7 +19,7 @@ function isVoteRecord(value: unknown): value is VoteRecord {
   return (
     typeof record.id === "number" &&
     typeof record.nullifier === "string" &&
-    typeof record.encrypted_ballot === "string" &&
+    typeof record.ballot_payload === "string" &&
     typeof record.signature === "string"
   );
 }
