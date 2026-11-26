@@ -28,29 +28,19 @@ export default function AuditPage() {
   const [votes, setVotes] = useState<VoteRecord[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isAnchoring, setIsAnchoring] = useState(false);
+  const [anchorTx, setAnchorTx] = useState<string | null>(null);
 
   async function fetchResults() {
     setError(null);
     setIsLoading(true);
-
     try {
-<<<<<<< HEAD
       const results: unknown = await apiFetch(
         `${(process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000").trim()}/results`,
       );
-=======
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
-      const response = await fetchWithRetry(`${apiUrl}/results`);
-      if (!response.ok) {
-        throw new Error(`Audit gagal dijalankan (HTTP ${response.status}).`);
-      }
-
-      const results: unknown = await response.json();
->>>>>>> a95950d0e4a88370a0f70b16f8bcc9b1bca5111e
       if (!Array.isArray(results) || !results.every(isVoteRecord)) {
         throw new Error("Format hasil audit dari server tidak valid.");
       }
-
       setVotes(results);
     } catch (requestError) {
       setError(
@@ -60,6 +50,29 @@ export default function AuditPage() {
       );
     } finally {
       setIsLoading(false);
+    }
+  }
+
+  async function anchorVotes() {
+    setError(null);
+    setAnchorTx(null);
+    setIsAnchoring(true);
+    try {
+      const apiUrl = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000").trim();
+      const response = await fetch(`${apiUrl}/api/anchor`, { method: "POST" });
+      if (!response.ok) {
+        throw new Error(`Anchoring failed (HTTP ${response.status})`);
+      }
+      const data: unknown = await response.json();
+      if (typeof data === "object" && data !== null && "tx_signature" in data) {
+        setAnchorTx((data as { tx_signature: string }).tx_signature);
+      } else {
+        throw new Error("Invalid response from anchor endpoint");
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Anchoring error");
+    } finally {
+      setIsAnchoring(false);
     }
   }
 
@@ -77,14 +90,39 @@ export default function AuditPage() {
           yang tercatat.
         </p>
 
-        <button
-          type="button"
-          onClick={fetchResults}
-          disabled={isLoading}
-          className="mt-8 rounded-xl bg-orange-600 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-orange-700 focus:outline-none focus:ring-4 focus:ring-orange-500/20 disabled:cursor-wait disabled:opacity-60"
-        >
-          {isLoading ? "Memproses..." : "Jalankan Audit (Fetch Results)"}
-        </button>
+        <div className="mt-8 flex flex-wrap gap-4">
+          <button
+            type="button"
+            onClick={fetchResults}
+            disabled={isLoading}
+            className="rounded-xl bg-orange-600 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-orange-700 focus:outline-none focus:ring-4 focus:ring-orange-500/20 disabled:cursor-wait disabled:opacity-60"
+          >
+            {isLoading ? "Memproses..." : "Jalankan Audit (Fetch Results)"}
+          </button>
+
+          <button
+            type="button"
+            onClick={anchorVotes}
+            disabled={isAnchoring}
+            className="rounded-xl bg-green-600 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-500/20 disabled:cursor-wait disabled:opacity-60"
+          >
+            {isAnchoring ? "Anchoring..." : "Anchor to Solana Devnet"}
+          </button>
+        </div>
+
+        {anchorTx && (
+          <p className="mt-4 text-sm text-slate-600">
+            Transaction:{" "}
+            <a
+              href={`https://explorer.solana.com/tx/${anchorTx}?cluster=devnet`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 underline"
+            >
+              {anchorTx}
+            </a>
+          </p>
+        )}
 
         {error && (
           <p

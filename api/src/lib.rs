@@ -1,4 +1,5 @@
 pub mod db;
+mod solana_anchor;
 
 use axum::{
     Json, Router,
@@ -8,6 +9,7 @@ use axum::{
     routing::{get, post},
 };
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use sqlx::SqlitePool;
 use tower_http::cors::{Any, CorsLayer};
 
@@ -36,15 +38,21 @@ struct ApiError {
     error: &'static str,
 }
 
+#[derive(Serialize)]
+struct AnchorResponse {
+    tx_signature: String,
+}
+
 pub fn app(pool: SqlitePool) -> Router {
     let cors = CorsLayer::new()
-        .allow_origin(Any) // Mengizinkan semua origin (termasuk Vercel)
+        .allow_origin(Any)
         .allow_methods([Method::GET, Method::POST, Method::OPTIONS])
         .allow_headers(Any);
 
     Router::new()
         .route("/submit_vote", post(submit_vote))
         .route("/results", get(results))
+        .route("/api/anchor", post(anchor))
         .layer(cors)
         .with_state(pool)
 }
@@ -114,4 +122,72 @@ async fn results(
     })?;
 
     Ok(Json(votes))
+}
+
+async fn anchor(
+    State(pool): State<SqlitePool>,
+) -> impl IntoResponse {
+    // Fetch all votes
+    let votes = match sqlx::query_as::<_, Vote>(
+        "SELECT id, nullifier, ballot_payload, signature FROM votes ORDER BY id",
+    )
+    .fetch_all(&pool)
+    .await
+    {
+        Ok(v) => v,
+        Err(e) => {
+            eprintln!("Failed to retrieve votes for anchoring: {e}");
+            return (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ApiError { error: "Failed to retrieve votes" }),
+            )
+                .into_response();
+        }
+    };
+
+    // Serialize votes to JSON and compute SHA-256 hash
+    let votes_json = match serde_json::to_string(&votes) {
+        Ok(s) => s,
+        Err(e) => {
+            eprintln!("Failed to serialize votes: {e}");
+            return (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ApiError { error: "Failed to serialize votes" }),
+            )
+                .into_response();
+        }
+    };
+    let hash_bytes = Sha256::digest(votes_json.as_bytes());
+    let hash_hex = format!("{:x}", hash_bytes);
+
+    // Anchor to Solana
+    let tx_signature = match solana_anchor::anchor_hash_to_solana(&hash_hex).await {
+        Ok(sig) => sig,
+        Err(e) => {
+            eprintln!("Solana anchoring failed: {e}");
+            return (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ApiError { error: "Solana anchoring failed" }),
+            )
+                .into_response();
+        }
+    };
+
+    // Insert audit record
+    if let Err(e) = sqlx::query(
+        "INSERT INTO audit_anchors (batch_hash, tx_signature) VALUES (?, ?)"
+    )
+    .bind(&hash_hex)
+    .bind(&tx_signature)
+    .execute(&pool)
+    .await
+    {
+        eprintln!("Failed to insert audit record: {e}");
+    }
+
+    (
+        StatusCode::OK,
+        Json(AnchorResponse { tx_signature }),
+    )
+        .into_response()
 }

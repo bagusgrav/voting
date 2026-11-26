@@ -30,5 +30,16 @@ pub async fn initialize_schema(pool: &SqlitePool) -> Result<(), sqlx::Error> {
     .execute(pool)
     .await?;
 
+    sqlx::query(
+        "CREATE TABLE IF NOT EXISTS audit_anchors (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            batch_hash TEXT NOT NULL,
+            tx_signature TEXT NOT NULL,
+            anchored_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )",
+    )
+    .execute(pool)
+    .await?;
+
     Ok(())
 }

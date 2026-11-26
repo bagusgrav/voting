@@ -19,7 +19,6 @@ export default function Home() {
     setIsLoading(true);
 
     try {
-<<<<<<< HEAD
       const result: { error?: string; status?: string } = await apiFetch(
         `${(process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000").trim()}/submit_vote`,
         {
@@ -27,28 +26,11 @@ export default function Home() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             nullifier: `user_${Math.floor(Math.random() * 1_000_000_000)}`,
-            encrypted_ballot: candidate,
+            ballot_payload: candidate,
             signature: "dummy_sig",
           }),
         },
       );
-=======
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
-      const response = await fetchWithRetry(`${apiUrl}/submit_vote`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          nullifier: `user_${Math.floor(Math.random() * 1_000_000_000)}`,
-          ballot_payload: candidate,
-          signature: "dummy_sig",
-        }),
-      });
-
-      const result: { error?: string; status?: string } = await response.json();
-      if (!response.ok) {
-        throw new Error(result.error ?? "Suara gagal dikirim.");
-      }
->>>>>>> a95950d0e4a88370a0f70b16f8bcc9b1bca5111e
 
       if (result.status === "already_voted") {
         setFeedback({ type: "warning", message: "Anda sudah memilih!" });
