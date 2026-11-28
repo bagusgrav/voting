@@ -33,3 +33,39 @@ jobs:
           tag_name: v0.1.0
           name: v0.1.0
           files: api-linux.tar.gz
+
+      - name: Upload binary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-linux
+          path: api/target/release/api
+
+  deploy-to-vps:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: api-linux
+
+      - name: Copy binary to VPS
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          source: "api"
+          target: "/var/www/voting-api/"
+          overwrite: true
+
+      - name: Restart Service on VPS
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            chmod +x /var/www/voting-api/api
+            chown www-data:www-data /var/www/voting-api/api
+            systemctl restart voting-api.service
