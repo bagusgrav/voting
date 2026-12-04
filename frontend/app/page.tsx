@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { apiFetch } from "@/utils/api";
+import { apiFetch, getApiUrl } from "@/utils/api";
 
 type Feedback = {
   type: "success" | "warning" | "error";
@@ -20,7 +20,7 @@ export default function Home() {
 
     try {
       const result: { error?: string; status?: string } = await apiFetch(
-        `${(process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000").trim()}/submit_vote`,
+        `${getApiUrl()}/submit_vote`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -51,7 +51,7 @@ export default function Home() {
     }
   }
 
-  const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+  const backendUrl = getApiUrl();
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-6 py-10 sm:px-10">

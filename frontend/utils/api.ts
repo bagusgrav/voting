@@ -1,3 +1,15 @@
+export function getApiUrl(): string {
+  return (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000")
+    .trim()
+    .replace(/\/+$/, "");
+}
+
+export function getSolanaRpcUrl(): string {
+  return (
+    process.env.NEXT_PUBLIC_SOLANA_RPC_URL || "https://api.devnet.solana.com"
+  ).trim();
+}
+
 export async function apiFetch(url: string, options: RequestInit = {}) {
   const cleanUrl = url.trim();
 

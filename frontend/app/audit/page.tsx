@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { apiFetch } from "@/utils/api";
+import { apiFetch, getApiUrl } from "@/utils/api";
 
 type VoteRecord = {
   id: number;
@@ -35,9 +35,7 @@ export default function AuditPage() {
     setError(null);
     setIsLoading(true);
     try {
-      const results: unknown = await apiFetch(
-        `${(process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000").trim()}/results`,
-      );
+      const results: unknown = await apiFetch(`${getApiUrl()}/results`);
       if (!Array.isArray(results) || !results.every(isVoteRecord)) {
         throw new Error("Format hasil audit dari server tidak valid.");
       }
@@ -58,7 +56,7 @@ export default function AuditPage() {
     setAnchorTx(null);
     setIsAnchoring(true);
     try {
-      const apiUrl = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000").trim();
+      const apiUrl = getApiUrl();
       const response = await fetch(`${apiUrl}/api/anchor`, { method: "POST" });
       if (!response.ok) {
         throw new Error(`Anchoring failed (HTTP ${response.status})`);
