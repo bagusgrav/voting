@@ -76,6 +76,22 @@ export default function AuditPage() {
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-14 sm:px-10">
+      {/* Banner Demo Edukasi */}
+      <div
+        role="alert"
+        className="mb-8 flex flex-col items-center justify-center gap-1 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-center text-xs font-semibold text-amber-900 shadow-xs sm:text-sm"
+      >
+        <span>
+          ⚠️ DEMO EDUKASI: Jangan masukkan data nyata. Ballot saat ini dikirim
+          sebagai plaintext dan belum terenkripsi.
+        </span>
+        <span className="text-[11px] font-normal text-amber-800 sm:text-xs">
+          Catatan: Respon mungkin sedikit lambat saat pertama kali diakses karena
+          menggunakan hosting gratis (Free Tier). Versi produksi akan jauh lebih
+          cepat.
+        </span>
+      </div>
+
       <div className="max-w-3xl">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-600">
           02 / Audit Independen

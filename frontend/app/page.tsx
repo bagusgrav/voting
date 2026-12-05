@@ -58,11 +58,16 @@ export default function Home() {
       {/* Banner Demo Edukasi */}
       <div
         role="alert"
-        className="mb-8 flex items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-center text-xs font-semibold text-amber-900 shadow-xs sm:text-sm"
+        className="mb-8 flex flex-col items-center justify-center gap-1 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-center text-xs font-semibold text-amber-900 shadow-xs sm:text-sm"
       >
         <span>
           ⚠️ DEMO EDUKASI: Jangan masukkan data nyata. Ballot saat ini dikirim
           sebagai plaintext dan belum terenkripsi.
+        </span>
+        <span className="text-[11px] font-normal text-amber-800 sm:text-xs">
+          Catatan: Respon mungkin sedikit lambat saat pertama kali diakses karena
+          menggunakan hosting gratis (Free Tier). Versi produksi akan jauh lebih
+          cepat.
         </span>
       </div>
 
@@ -79,13 +84,21 @@ export default function Home() {
             independen berbasis standar ekosistem Thortech.
           </p>
           <div className="mt-10">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 shadow-sm">
+            <div className="group relative inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-100/70">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
               </span>
               <span>Terhubung ke Backend:</span>
               <span className="font-mono font-normal text-emerald-800">{backendUrl}</span>
+              <div
+                role="tooltip"
+                className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 w-72 -translate-x-1/2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-center text-[11px] font-normal leading-relaxed text-white opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100"
+              >
+                Hosting gratis (Free Tier) memiliki fitur auto-sleep, sehingga
+                permintaan pertama mungkin mengalami jeda (cold start) sebelum
+                backend aktif kembali.
+              </div>
             </div>
           </div>
         </section>
